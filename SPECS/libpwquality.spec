@@ -5,7 +5,7 @@
 %bcond_with python3
 %endif
 
-%if 0%{?rhel} > 7 && %{with python3}
+%if 0%{?rhel} > 7 || 0%{?fedora} > 30
 # Disable python2 build by default
 %bcond_with python2
 %else
@@ -14,22 +14,20 @@
 
 Summary: A library for password generation and password quality checking
 Name: libpwquality
-Version: 1.4.0
-Release: 9%{?dist}
+Version: 1.4.4
+Release: 3%{?dist}
 # The package is BSD licensed with option to relicense as GPLv2+
 # - this option is redundant as the BSD license allows that anyway.
 License: BSD or GPLv2+
-Group: System Environment/Base
 Source0: https://github.com/libpwquality/libpwquality/releases/download/libpwquality-%{version}/libpwquality-%{version}.tar.bz2
-Patch1: libpwquality-1.4.0-covscan.patch
 
 %global _pwqlibdir %{_libdir}
 %global _moduledir %{_libdir}/security
 %global _secconfdir %{_sysconfdir}/security
 
-Recommends: cracklib-dicts >= 2.8
+Requires: cracklib-dicts >= 2.8
 Requires: pam%{?_isa}
-BuildRequires: gcc
+BuildRequires: gcc make
 BuildRequires: cracklib-devel
 BuildRequires: gettext
 BuildRequires: pam-devel
@@ -52,7 +50,6 @@ This library uses the cracklib and cracklib dictionaries
 to perform some of the checks.
 
 %package devel
-Group: Development/Libraries
 Summary: Support for development of applications using the libpwquality library
 Requires: libpwquality%{?_isa} = %{version}-%{release}
 Requires: pkgconfig
@@ -65,7 +62,6 @@ See the pwquality.h header file for the API.
 %if %{with python2}
 %package -n python2-pwquality
 %{?python_provide:%python_provide python2-pwquality}
-Group: Development/Libraries
 Summary: Python bindings for the libpwquality library
 Requires: libpwquality%{?_isa} = %{version}-%{release}
 
@@ -78,7 +74,6 @@ pronounceable passwords from Python applications.
 
 %if %{with python3}
 %package -n python3-pwquality
-Group: Development/Libraries
 Summary: Python bindings for the libpwquality library
 Requires: libpwquality%{?_isa} = %{version}-%{release}
 
@@ -91,7 +86,6 @@ pronounceable passwords from Python applications.
 
 %prep
 %setup -q
-%patch1 -p1 -b .covscan
 
 %if %{with python3} && %{with python2}
 rm -rf %{py3dir}
@@ -152,7 +146,6 @@ mkdir $RPM_BUILD_ROOT%{_secconfdir}/pwquality.conf.d
 %ldconfig_scriptlets
 
 %files -f libpwquality.lang
-%defattr(-,root,root,-)
 %{!?_licensedir:%global license %%doc}
 %license COPYING
 %doc README NEWS AUTHORS
@@ -167,7 +160,6 @@ mkdir $RPM_BUILD_ROOT%{_secconfdir}/pwquality.conf.d
 %{_mandir}/man8/*
 
 %files devel
-%defattr(-,root,root,-)
 %{_includedir}/pwquality.h
 %{_libdir}/libpwquality.so
 %{_libdir}/pkgconfig/*.pc
@@ -175,19 +167,31 @@ mkdir $RPM_BUILD_ROOT%{_secconfdir}/pwquality.conf.d
 
 %if %{with python2}
 %files -n python2-pwquality
-%defattr(-,root,root,-)
-%{python_sitearch}/pwquality.so
-%{python_sitearch}/*.egg-info
+%{python2_sitearch}/pwquality.so
+%{python2_sitearch}/*.egg-info
 %endif
 
 %if %{with python3}
 %files -n python3-pwquality
-%defattr(-,root,root,-)
 %{python3_sitearch}/*.so
 %{python3_sitearch}/*.egg-info
 %endif
 
 %changelog
+* Mon Feb 22 2021 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1.4.4-3
+- Resolves: rhbz#1919026 libpwquaily rpm requires cracklib to function but RPM missing requirement [updated]
+
+* Wed Feb 17 2021 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1.4.4-2
+- Resolves: rhbz#1919026 libpwquaily rpm requires cracklib to function but RPM missing requirement
+
+* Tue Oct 13 2020 Tomáš Mráz <tmraz@redhat.com> 1.4.4-1
+- Translation updates
+- Add usersubstr check for substrings of N characters from the username
+  patch by Danny Sauer
+- pam_pwquality: Abort the retry loop if user requests it
+- Allow setting retry, enforce_for_root, and local_users_only options
+  in the pwquality.conf config file
+
 * Mon Oct 22 2018 Tomáš Mráz <tmraz@redhat.com> 1.4.0-9
 - Fix an issue found in Coverity scan
 
