@@ -15,11 +15,13 @@
 Summary: A library for password generation and password quality checking
 Name: libpwquality
 Version: 1.4.4
-Release: 3%{?dist}
+Release: 6%{?dist}
 # The package is BSD licensed with option to relicense as GPLv2+
 # - this option is redundant as the BSD license allows that anyway.
 License: BSD or GPLv2+
 Source0: https://github.com/libpwquality/libpwquality/releases/download/libpwquality-%{version}/libpwquality-%{version}.tar.bz2
+
+Patch100: libpwquality-1.4.4-rhel8-i18n.patch
 
 %global _pwqlibdir %{_libdir}
 %global _moduledir %{_libdir}/security
@@ -91,6 +93,7 @@ pronounceable passwords from Python applications.
 rm -rf %{py3dir}
 cp -a . %{py3dir}
 %endif
+%patch100 -p1 -b .nodot
 
 %build
 %if %{with python2}
@@ -178,6 +181,16 @@ mkdir $RPM_BUILD_ROOT%{_secconfdir}/pwquality.conf.d
 %endif
 
 %changelog
+* Tue Feb 14 2023 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1.4.4-6
+- rebuilt
+
+* Mon Feb 13 2023 Dmitry Belyavskiy - 1.4.4-5
+- rebuilt
+
+* Tue Aug 30 2022 Dmitry Belyavskiy - 1.4.4-4
+- Japan translation update (remove extra dot)
+  Resolves: rhbz#2122609
+
 * Mon Feb 22 2021 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1.4.4-3
 - Resolves: rhbz#1919026 libpwquaily rpm requires cracklib to function but RPM missing requirement [updated]
 
