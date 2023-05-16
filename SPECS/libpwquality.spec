@@ -15,7 +15,7 @@
 Summary: A library for password generation and password quality checking
 Name: libpwquality
 Version: 1.4.4
-Release: 5%{?dist}
+Release: 6%{?dist}
 # The package is BSD licensed with option to relicense as GPLv2+
 # - this option is redundant as the BSD license allows that anyway.
 License: BSD or GPLv2+
@@ -181,13 +181,15 @@ mkdir $RPM_BUILD_ROOT%{_secconfdir}/pwquality.conf.d
 %endif
 
 %changelog
-* Thu Sep 01 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1.4.4-5
+* Tue Feb 14 2023 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1.4.4-6
 - rebuilt
-  Resolves: rhbz#2107570
+
+* Mon Feb 13 2023 Dmitry Belyavskiy - 1.4.4-5
+- rebuilt
 
 * Tue Aug 30 2022 Dmitry Belyavskiy - 1.4.4-4
 - Japan translation update (remove extra dot)
-  Resolves: rhbz#2107570
+  Resolves: rhbz#2122609
 
 * Mon Feb 22 2021 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1.4.4-3
 - Resolves: rhbz#1919026 libpwquaily rpm requires cracklib to function but RPM missing requirement [updated]
